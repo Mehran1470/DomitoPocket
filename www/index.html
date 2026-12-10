@@ -6,6 +6,7 @@
 <title>دومیتو جیبی</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/nav.css">
 <link rel="icon" type="image/png" href="./logo.png">
 <meta name="theme-color" content="#0d0a24">
 </head>
@@ -87,6 +88,7 @@
 <script type="module">
 
 import { GAMES, getSavedName, saveName, clearName } from './js/store.js';
+import { mountNav, unmountNav } from './js/nav.js';
 
 const $ = id => document.getElementById(id);
 
@@ -105,6 +107,7 @@ function showHome() {
   $('chipName').textContent = name;
   $('avLetter').textContent = Array.from(name)[0] || '';
   renderGames();
+  mountNav();
 }
 
 function renderGames() {
@@ -151,6 +154,7 @@ $('nameInput').addEventListener('keydown', e => {
 
 $('changeName').addEventListener('click', () => {
   clearName();
+  unmountNav();
   $('homeContent').style.display = 'none';
   $('nameWrap').style.display = 'block';
   $('nameInput').value = '';
