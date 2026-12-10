@@ -1,0 +1,33 @@
+// نوار پایین مشترک — صفحه‌هایی که ساخته شده‌اند را اینجا اضافه می‌کنیم
+import { getSavedName } from './store.js';
+
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>'
+};
+
+const ITEMS = [
+  { href: 'index.html',   label: 'خانه',   icon: ICONS.home },
+  { href: 'profile.html', label: 'پروفایل', icon: ICONS.user }
+];
+
+export function unmountNav() {
+  const old = document.getElementById('dnNav');
+  if (old) old.remove();
+  document.body.classList.remove('has-nav');
+}
+
+export function mountNav() {
+  unmountNav();
+  if (!getSavedName()) return;
+  const cur = location.pathname.split('/').pop() || 'index.html';
+  const nav = document.createElement('nav');
+  nav.id = 'dnNav';
+  nav.innerHTML = ITEMS.map(i =>
+    `<a href="${i.href}" class="${i.href === cur ? 'on' : ''}">${i.icon}<span>${i.label}</span></a>`
+  ).join('');
+  document.body.appendChild(nav);
+  document.body.classList.add('has-nav');
+}
+
+mountNav();

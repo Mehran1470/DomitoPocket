@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پروفایل — دومیتو جیبی</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="icon" type="image/png" href="./logo.png">
+<meta name="theme-color" content="#0d0a24">
+<style>
+  .pf-av{width:96px; height:96px; margin:8px auto 14px;}
+  .pf-av b{font-size:40px;}
+  .pf-name{text-align:center; font-size:22px; font-weight:900; margin:0 0 4px;}
+  .pf-sub{text-align:center; color:var(--text-dim); font-size:13px; margin:0 0 20px;}
+  .pf-row{display:flex; align-items:center; justify-content:space-between; padding:14px 4px; border-bottom:1px solid rgba(255,255,255,.08);}
+  .pf-row:last-child{border-bottom:0;}
+  .pf-row span{color:var(--text-dim); font-size:14px;}
+  .pf-row b{font-size:15px;}
+  .pf-coin{color:var(--gold);}
+</style>
+</head>
+
+<body class="pvhome">
+
+<div class="wrap">
+
+  <div class="pv-av pf-av"><b id="avLetter"></b></div>
+  <h1 class="pf-name" id="pfName"></h1>
+  <p class="pf-sub">بازیکن دومیتو جیبی</p>
+
+  <div class="card glassc">
+    <div class="pf-row"><span>سکه‌های من</span><b class="pf-coin" id="pfCoins"></b></div>
+    <div class="pf-row"><span>بازی‌های آماده</span><b id="pfGames"></b></div>
+  </div>
+
+  <div class="card glassc" id="renameCard">
+    <h2>تغییر نام</h2>
+    <input type="text" id="nameInput" placeholder="نام جدید" maxlength="20" autocomplete="off">
+    <button id="saveName" class="btn-full">ذخیره</button>
+    <p class="status-line" id="nameStatus"></p>
+  </div>
+
+</div>
+
+<script type="module">
+import { getSavedName, saveName, getCoins } from './js/store.js';
+import { mountNav } from './js/nav.js';
+
+const $ = id => document.getElementById(id);
+
+// اگر نامی ذخیره نشده بود، برگرد به خانه تا نام بگیرد
+if (!getSavedName()) location.replace('index.html');
+
+function fill() {
+  const name = getSavedName();
+  $('pfName').textContent = name;
+  $('avLetter').textContent = Array.from(name)[0] || '';
+  $('pfCoins').textContent = getCoins().toLocaleString('fa-IR') + ' 🪙';
+  $('pfGames').textContent = '۴';
+}
+
+$('saveName').addEventListener('click', () => {
+  const v = $('nameInput').value.trim();
+  if (v.length < 2) { $('nameStatus').textContent = 'اسم باید حداقل ۲ حرف باشه'; return; }
+  saveName(v);
+  $('nameInput').value = '';
+  $('nameStatus').textContent = 'ذخیره شد ✅';
+  fill();
+});
+
+fill();
+mountNav();
+</script>
+
+</body>
+</html>
