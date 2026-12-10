@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>کیف پول — دومیتو جیبی</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="icon" type="image/png" href="./logo.png">
+<meta name="theme-color" content="#0d0a24">
+<style>
+  .wl-bal{border-radius:30px; padding:28px 20px; text-align:center; position:relative; overflow:hidden;
+    background:linear-gradient(160deg,rgba(124,92,255,.5),rgba(255,77,141,.3));
+    border:1px solid rgba(255,255,255,.16); box-shadow:0 18px 50px rgba(124,92,255,.3);}
+  .wl-bal small{display:block; color:#d6d0ff; font-size:13px; margin-bottom:6px;}
+  .wl-bal b{display:block; font-size:44px; font-weight:900; color:var(--gold); line-height:1.2;}
+  .wl-bal span{font-size:13px; color:#d6d0ff;}
+  .wl-gift{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .wl-gift .tx b{display:block; font-size:16px; font-weight:800;}
+  .wl-gift .tx small{font-size:12px; color:var(--text-dim);}
+  .wl-gift button{flex:none; padding:12px 18px; font-size:14px;}
+</style>
+</head>
+
+<body class="pvhome">
+
+<div class="wrap">
+
+  <div class="pv-sec" style="margin-top:4px"><h2>👛 کیف پول</h2></div>
+
+  <div class="wl-bal">
+    <small>موجودی شما</small>
+    <b id="wlCoins"></b>
+    <span>سکه 🪙</span>
+  </div>
+
+  <div class="card glassc" style="margin-top:16px">
+    <div class="wl-gift">
+      <div class="tx">
+        <b>🎁 هدیهٔ روزانه</b>
+        <small id="giftSub"></small>
+      </div>
+      <button id="giftBtn">گرفتن</button>
+    </div>
+  </div>
+
+  <p class="status-line" id="wlStatus"></p>
+
+</div>
+
+<script type="module">
+import { getSavedName, getCoins, addCoins } from './js/store.js';
+import { mountNav } from './js/nav.js';
+
+const $ = id => document.getElementById(id);
+const GIFT = 50;
+const GIFT_KEY = 'domito_gift_day';
+
+if (!getSavedName()) location.replace('index.html');
+
+function today() { return new Date().toDateString(); }
+
+function giftTaken() {
+  try { return localStorage.getItem(GIFT_KEY) === today(); } catch (e) { return true; }
+}
+
+function render() {
+  $('wlCoins').textContent = getCoins().toLocaleString('fa-IR');
+  const taken = giftTaken();
+  $('giftBtn').disabled = taken;
+  $('giftSub').textContent = taken
+    ? 'امروز گرفتی؛ فردا دوباره بیا'
+    : 'روزی ' + GIFT.toLocaleString('fa-IR') + ' سکه رایگان';
+}
+
+$('giftBtn').addEventListener('click', () => {
+  if (giftTaken()) return;
+  try { localStorage.setItem(GIFT_KEY, today()); } catch (e) {}
+  addCoins(GIFT);
+  $('wlStatus').textContent = '+' + GIFT.toLocaleString('fa-IR') + ' سکه اضافه شد 🎉';
+  render();
+});
+
+render();
+mountNav();
+</script>
+
+</body>
+</html>

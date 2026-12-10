@@ -3,12 +3,14 @@ import { getSavedName } from './store.js';
 
 const ICONS = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.2"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>'
 };
 
 const ITEMS = [
-  { href: 'index.html',   label: 'خانه',   icon: ICONS.home },
-  { href: 'profile.html', label: 'پروفایل', icon: ICONS.user }
+  { href: 'index.html',   label: 'خانه',     icon: ICONS.home },
+  { href: 'wallet.html',  label: 'کیف پول',  icon: ICONS.wallet },
+  { href: 'profile.html', label: 'پروفایل',   icon: ICONS.user }
 ];
 
 export function unmountNav() {
