@@ -49,14 +49,20 @@
           <b id="helloName"></b>
         </div>
       </div>
-      <button id="changeName" class="btn-ghost pv-rename">تغییر نام</button>
+      <div class="pv-top-r">
+        <a class="pv-coin glassc" href="wallet.html">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd166"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#c98a12" stroke-width="2"/></svg>
+          <span id="coinNum">0</span>
+        </a>
+        <button id="changeName" class="btn-ghost pv-rename">تغییر نام</button>
+      </div>
     </div>
 
     <!-- نام بازیکن همچنان در chipName نگه داری می‌شود تا صفحات قدیمی خراب نشوند -->
     <span id="chipName" style="display:none"></span>
 
     <div class="pv-hero">
-      <div class="hero-art">🐍</div>
+      <div class="hero-art" id="heroArt"></div>
       <div class="pv-shade"></div>
       <div class="pv-tags"><span class="t-new">بازی هفته</span><span>تک‌نفره</span></div>
       <div class="pv-hero-info">
@@ -71,8 +77,14 @@
       <button id="joinRoomBtn" class="btn-ghost">🔑 ورود با کد</button>
     </div>
 
+    <div class="pv-chips" id="chips">
+      <button data-f="all" class="on">همه</button>
+      <button data-f="solo">تک‌نفره</button>
+      <button data-f="multi">چندنفره</button>
+    </div>
+
     <div class="pv-sec">
-      <h2>🎮 همه بازی‌ها</h2>
+      <h2>🎮 بازی‌ها</h2>
       <span id="gameCount"></span>
     </div>
 
@@ -87,13 +99,16 @@
 
 <script type="module">
 
-import { GAMES, getSavedName, saveName, clearName } from './js/store.js';
+import { GAMES, getSavedName, saveName, clearName, getCoins } from './js/store.js';
 import { mountNav, unmountNav } from './js/nav.js';
+import { gameArt } from './js/art.js';
 
 const $ = id => document.getElementById(id);
 
 /* بازی‌های آماده — بعداً فقط ID بازی جدید را اضافه می‌کنیم */
 const readyGames = new Set(['snake', 'reaction', 'math', 'astra']);
+
+let filter = 'all';
 
 function openGame(id) {
   location.href = `games/${id}.html?solo=1`;
@@ -106,6 +121,8 @@ function showHome() {
   $('helloName').textContent = name;
   $('chipName').textContent = name;
   $('avLetter').textContent = Array.from(name)[0] || '';
+  $('coinNum').textContent = getCoins().toLocaleString('fa-IR');
+  $('heroArt').innerHTML = gameArt('snake', 'hero');
   renderGames();
   mountNav();
 }
@@ -115,12 +132,21 @@ function renderGames() {
   box.innerHTML = '';
   $('gameCount').textContent = readyGames.size + ' بازی آماده';
 
-  GAMES.forEach(g => {
+  const list = GAMES.filter(g =>
+    filter === 'all' ? true : filter === 'solo' ? !g.multi : g.multi
+  );
+
+  if (!list.length) {
+    box.innerHTML = '<div class="pv-empty">بازی‌ای پیدا نشد</div>';
+    return;
+  }
+
+  list.forEach(g => {
     const ready = readyGames.has(g.id);
     const card = document.createElement('div');
     card.className = 'pv-gcard' + (ready ? '' : ' soon');
     card.innerHTML = `
-      <div class="art">${g.icon}</div>
+      <div class="art">${gameArt(g.id, 'c' + g.id) || g.icon}</div>
       <div class="bd">
         <div class="nm">${g.name}</div>
         <span class="tg ${ready ? 'ok' : ''}">${ready ? 'تک‌نفره' : 'به‌زودی'}</span>
@@ -135,6 +161,15 @@ function renderGames() {
     box.appendChild(card);
   });
 }
+
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('button[data-f]');
+  if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('on', x === b));
+  $('homeStatus').textContent = '';
+  renderGames();
+});
 
 $('heroPlay').addEventListener('click', () => openGame('snake'));
 
