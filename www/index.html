@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/cosmetics.css">
 <link rel="icon" type="image/png" href="./logo.png">
 <meta name="theme-color" content="#0d0a24">
 </head>
@@ -43,10 +44,10 @@
 
     <div class="pv-top">
       <div class="pv-me">
-        <div class="pv-av"><b id="avLetter"></b><i></i></div>
+        <div id="avBox"></div>
         <div class="pv-hello">
-          <small>خوش اومدی 👋</small>
-          <b id="helloName"></b>
+          <small id="helloTitle" class="cx-title"></small>
+          <b><span id="helloName"></span><span id="helloBadge" class="cx-badge"></span></b>
         </div>
       </div>
       <div class="pv-top-r">
@@ -102,6 +103,7 @@
 import { GAMES, getSavedName, saveName, clearName, getCoins } from './js/store.js';
 import { mountNav, unmountNav } from './js/nav.js';
 import { gameArt } from './js/art.js';
+import { getEquipped, makeAvatar, decorate } from './js/cosmetics.js';
 
 const $ = id => document.getElementById(id);
 
@@ -116,11 +118,12 @@ function openGame(id) {
 
 function showHome() {
   const name = getSavedName();
+  const eq = getEquipped();
   $('nameWrap').style.display = 'none';
   $('homeContent').style.display = 'block';
-  $('helloName').textContent = name;
+  $('avBox').replaceChildren(makeAvatar(eq, Array.from(name)[0] || '', 48));
+  decorate({ nameEl: $('helloName'), badgeEl: $('helloBadge'), titleEl: $('helloTitle') }, name, eq);
   $('chipName').textContent = name;
-  $('avLetter').textContent = Array.from(name)[0] || '';
   $('coinNum').textContent = getCoins().toLocaleString('fa-IR');
   $('heroArt').innerHTML = gameArt('snake', 'hero');
   renderGames();

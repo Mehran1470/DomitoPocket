@@ -1,0 +1,13 @@
+/* افکت‌های نام — مشترک بین صفحه‌ها */
+.fx-glow{text-shadow:0 0 8px #ff4d8d,0 0 18px #7c5cff;}
+.fx-pulse{display:inline-block; animation:cxPulse 1.3s ease-in-out infinite;}
+.fx-shimmer{background:linear-gradient(90deg,#ffd166,#fff,#ffd166); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:cxMove 2s linear infinite;}
+.fx-sparkle{animation:cxSpark 1.1s ease-in-out infinite;}
+.fx-rainbow{background:linear-gradient(90deg,#ff4d4d,#ffd166,#3fe0a0,#4fd1ff,#b28dff,#ff4d4d); background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:cxMove 3s linear infinite;}
+@keyframes cxPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.14);}}
+@keyframes cxMove{from{background-position:0 0;}to{background-position:200% 0;}}
+@keyframes cxSpark{0%,100%{text-shadow:0 0 2px #fff;}50%{text-shadow:0 0 12px #fff,0 0 24px #ffd166;}}
+@media (prefers-reduced-motion:reduce){.fx-pulse,.fx-shimmer,.fx-sparkle,.fx-rainbow{animation:none;}}
+
+.cx-title{font-size:12px; font-weight:700; margin-top:2px;}
+.cx-badge{margin-inline-start:6px;}

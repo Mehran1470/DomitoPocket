@@ -7,12 +7,13 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/cosmetics.css">
 <link rel="icon" type="image/png" href="./logo.png">
 <meta name="theme-color" content="#0d0a24">
 <style>
-  .pf-av{width:96px; height:96px; margin:8px auto 14px;}
-  .pf-av b{font-size:40px;}
+  .pf-av{display:flex; justify-content:center; margin:8px 0 14px;}
   .pf-name{text-align:center; font-size:22px; font-weight:900; margin:0 0 4px;}
+  .pf-title{text-align:center; font-size:13px; font-weight:700; min-height:18px; margin-bottom:2px;}
   .pf-sub{text-align:center; color:var(--text-dim); font-size:13px; margin:0 0 20px;}
   .pf-row{display:flex; align-items:center; justify-content:space-between; padding:14px 4px; border-bottom:1px solid rgba(255,255,255,.08);}
   .pf-row:last-child{border-bottom:0;}
@@ -26,8 +27,9 @@
 
 <div class="wrap">
 
-  <div class="pv-av pf-av"><b id="avLetter"></b></div>
-  <h1 class="pf-name" id="pfName"></h1>
+  <div class="pf-av" id="avBox"></div>
+  <h1 class="pf-name"><span id="pfName"></span><span id="pfBadge" class="cx-badge"></span></h1>
+  <div class="pf-title" id="pfTitle"></div>
   <p class="pf-sub">بازیکن دومیتو جیبی</p>
 
   <div class="card glassc">
@@ -47,6 +49,7 @@
 <script type="module">
 import { getSavedName, saveName, getCoins } from './js/store.js';
 import { mountNav } from './js/nav.js';
+import { getEquipped, makeAvatar, decorate } from './js/cosmetics.js';
 
 const $ = id => document.getElementById(id);
 
@@ -55,8 +58,9 @@ if (!getSavedName()) location.replace('index.html');
 
 function fill() {
   const name = getSavedName();
-  $('pfName').textContent = name;
-  $('avLetter').textContent = Array.from(name)[0] || '';
+  const eq = getEquipped();
+  $('avBox').replaceChildren(makeAvatar(eq, Array.from(name)[0] || '', 96));
+  decorate({ nameEl: $('pfName'), badgeEl: $('pfBadge'), titleEl: $('pfTitle') }, name, eq);
   $('pfCoins').textContent = getCoins().toLocaleString('fa-IR') + ' 🪙';
   $('pfGames').textContent = '۴';
 }
