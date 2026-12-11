@@ -1,5 +1,6 @@
 // مجوزهای لازم را بعد از ساخت پروژهٔ اندروید به Manifest اضافه می‌کند
-// و فونت وزیرمتن را برای حالت آفلاین داخل www/fonts کپی می‌کند
+// فونت وزیرمتن را برای حالت آفلاین داخل www/fonts کپی می‌کند
+// و دکمهٔ «رفتن به خانه» (js/home-btn.js) را به همهٔ صفحات www/games/*.html اضافه می‌کند
 const fs = require('fs');
 
 // ---- فونت آفلاین (قبل از cap sync اجرا می‌شود) ----
@@ -16,6 +17,22 @@ for (const [from, to] of Object.entries(fontMap)) {
   fs.copyFileSync(fontSrc + '/' + from, fontDst + '/' + to);
 }
 console.log('Fonts copied');
+
+// ---- دکمهٔ خانه در همهٔ بازی‌ها ----
+const gamesDir = 'www/games';
+const tag = '<script src="../js/home-btn.js"></script>';
+let injected = 0;
+for (const f of fs.readdirSync(gamesDir)) {
+  if (!f.endsWith('.html')) continue;
+  const p = gamesDir + '/' + f;
+  let h = fs.readFileSync(p, 'utf8');
+  if (h.includes('home-btn.js')) continue;
+  if (h.includes('</body>')) h = h.replace('</body>', tag + '\n</body>');
+  else h += '\n' + tag + '\n';
+  fs.writeFileSync(p, h);
+  injected++;
+}
+console.log('Home button added to ' + injected + ' games');
 
 // ---- مجوزها ----
 const p = 'android/app/src/main/AndroidManifest.xml';
