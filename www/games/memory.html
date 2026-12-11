@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حافظه — دومیتو جیبی</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .pad{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px;}
+  .cell{aspect-ratio:1; border-radius:26px; border:2px solid rgba(255,255,255,.14); opacity:.55; transition:opacity .12s ease, transform .12s ease, box-shadow .12s ease; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  .cell.c0{background:#7c5cff;} .cell.c1{background:#ff4d8d;} .cell.c2{background:#3fe0c8;} .cell.c3{background:#ffd166;}
+  .cell.active{opacity:1; transform:scale(1.05); box-shadow:0 0 34px rgba(255,255,255,.55);}
+  .lvl{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;}
+  .lvl h2{margin:0;}
+  .res{text-align:center;}
+  .res .big{font-size:56px; margin-bottom:6px;}
+  .res .sc{font-size:30px; font-weight:900; margin:6px 0 4px;}
+  .res .gain{color:var(--gold); font-size:14px; font-weight:700; margin-bottom:14px;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand"><div class="brand-mark">🧠</div><h1>بازی حافظه</h1></div>
+
+    <div class="card" id="playArea">
+      <div class="lvl"><h2 id="levelText">مرحله ۱</h2></div>
+      <p class="status-line" id="stateText">دنباله رو نگاه کن...</p>
+      <div class="pad">
+        <div class="cell c0" data-i="0"></div>
+        <div class="cell c1" data-i="1"></div>
+        <div class="cell c2" data-i="2"></div>
+        <div class="cell c3" data-i="3"></div>
+      </div>
+    </div>
+
+    <div class="card res" id="resArea" style="display:none">
+      <div class="big" id="resEmoji"></div>
+      <h2 id="resTitle"></h2>
+      <div class="sc" id="resScore"></div>
+      <div class="gain" id="resGain"></div>
+      <button class="btn-full" id="again">دوباره بازی کن</button>
+      <a href="../index.html" class="btn btn-ghost btn-full">بازگشت به خانه</a>
+    </div>
+  </div>
+
+<script type="module">
+import { getSavedName, addCoins } from '../js/store.js';
+
+if (!getSavedName()) location.replace('../index.html');
+
+const $ = id => document.getElementById(id);
+const fa = n => Number(n).toLocaleString('fa-IR');
+const WIN_FROM = 5;       // امتیاز حداقل برای «برد»
+const cells = [...document.querySelectorAll('.cell')];
+let seq = [], step = 0, accepting = false, done = false;
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const flash = i => new Promise(res => { cells[i].classList.add('active'); setTimeout(() => { cells[i].classList.remove('active'); res(); }, 420); });
+
+async function play() {
+  accepting = false;
+  $('stateText').textContent = 'دنباله رو نگاه کن...';
+  await sleep(400);
+  for (const i of seq) { await flash(i); await sleep(220); }
+  step = 0; accepting = true;
+  $('stateText').textContent = 'حالا تو تکرارش کن';
+}
+
+function start() {
+  seq = []; step = 0; done = false;
+  $('playArea').style.display = 'block';
+  $('resArea').style.display = 'none';
+  $('levelText').textContent = 'مرحله ۱';
+  seq.push(Math.floor(Math.random() * 4));
+  play();
+}
+
+cells.forEach(cell => {
+  cell.addEventListener('click', async () => {
+    if (!accepting || done) return;
+    const i = parseInt(cell.dataset.i, 10);
+    cell.classList.add('active');
+    setTimeout(() => cell.classList.remove('active'), 180);
+    if (i === seq[step]) {
+      step++;
+      if (step === seq.length) {
+        accepting = false;
+        $('levelText').textContent = 'مرحله ' + fa(seq.length + 1);
+        await sleep(500);
+        seq.push(Math.floor(Math.random() * 4));
+        await play();
+      }
+    } else {
+      done = true; accepting = false;
+      const score = Math.max(0, seq.length - 1);
+      $('stateText').textContent = 'اشتباه زدی! امتیاز: ' + fa(score);
+      setTimeout(() => finish(score), 900);
+    }
+  });
+});
+
+// پاداش: هر مرحلهٔ موفق = ۱ سکه
+function finish(score) {
+  const won = score >= WIN_FROM;
+  if (score > 0) addCoins(score);
+  $('playArea').style.display = 'none';
+  $('resArea').style.display = 'block';
+  $('resEmoji').textContent = won ? '🎉' : '😅';
+  $('resTitle').textContent = won ? 'آفرین، بردی!' : 'این‌بار نشد';
+  $('resScore').textContent = fa(score) + ' امتیاز';
+  $('resGain').textContent = score > 0 ? '+' + fa(score) + ' سکه 🪙' : 'امتیازی برای سکه نبود';
+}
+
+$('again').addEventListener('click', start);
+start();
+</script>
+</body>
+</html>

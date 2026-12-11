@@ -1,7 +1,8 @@
-// ذخیرهٔ محلی نام بازیکن + سکه + فهرست ۷ بازی دومیتو جیبی
+// ذخیرهٔ محلی نام بازیکن + سکه + فهرست بازی‌های دومیتو جیبی
 export const GAMES = [
   { id: 'reaction',    name: 'اجرشکن',       icon: '⚡', desc: 'سرعت واکنشت رو بسنج',   multi: false },
   { id: 'memory',      name: 'حافظه',        icon: '🧠', desc: 'توالی رنگ‌ها رو یادت نگه دار', multi: false },
+  { id: 'tilejumper',  name: 'تایل جامپر',   icon: '🟪', desc: 'روی سکوها بپر و بالا برو', multi: false },
   { id: 'math',        name: 'پرش از سکو',   icon: '🦘', desc: 'با ریاضی از سکوها بپر',  multi: false },
   { id: 'snake',       name: 'مار',          icon: '🐍', desc: 'بخور و بزرگ شو',        multi: false },
   { id: 'astra',       name: 'آسترا',      icon: '🚀', desc: 'ماجراجویی فضایی',        multi: false },
