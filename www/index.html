@@ -101,14 +101,15 @@
 <script type="module">
 
 import { GAMES, getSavedName, saveName, clearName, getCoins } from './js/store.js';
+import { READY } from './js/ready.js';
 import { mountNav, unmountNav } from './js/nav.js';
 import { gameArt } from './js/art.js';
 import { getEquipped, makeAvatar, decorate } from './js/cosmetics.js';
 
 const $ = id => document.getElementById(id);
 
-/* بازی‌های آماده — بعداً فقط ID بازی جدید را اضافه می‌کنیم */
-const readyGames = new Set(['snake', 'reaction', 'math', 'astra']);
+/* بازی‌های آماده در js/ready.js تعریف می‌شوند */
+const readyGames = new Set(READY);
 
 let filter = 'all';
 
@@ -148,8 +149,11 @@ function renderGames() {
     const ready = readyGames.has(g.id);
     const card = document.createElement('div');
     card.className = 'pv-gcard' + (ready ? '' : ' soon');
+    // اگر برای بازی تصویر SVG ساخته نشده، ایموجی وسط یک زمینهٔ رنگی نشان داده می‌شود
+    const art = gameArt(g.id, 'c' + g.id) ||
+      `<div style="height:100%;display:grid;place-items:center;font-size:44px;background:linear-gradient(160deg,#2a1470,#6b1a5e)">${g.icon}</div>`;
     card.innerHTML = `
-      <div class="art">${gameArt(g.id, 'c' + g.id) || g.icon}</div>
+      <div class="art">${art}</div>
       <div class="bd">
         <div class="nm">${g.name}</div>
         <span class="tg ${ready ? 'ok' : ''}">${ready ? 'تک‌نفره' : 'به‌زودی'}</span>
